@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --background: #06111f;
+  --foreground: #f4f8fb;
+  --panel: #0b1729;
+  --panel-strong: #10233b;
+  --accent: #f5b74b;
+  --accent-2: #5dd7c6;
+  --muted: #9caec5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, rgba(245, 183, 75, 0.16), transparent 32%),
+    radial-gradient(circle at right top, rgba(93, 215, 198, 0.12), transparent 28%),
+    linear-gradient(160deg, #06111f 0%, #091423 45%, #04070d 100%);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.01)),
+    radial-gradient(circle at 15% 20%, rgba(93, 215, 198, 0.05), transparent 24%),
+    radial-gradient(circle at 85% 0%, rgba(245, 183, 75, 0.08), transparent 20%),
+    linear-gradient(180deg, rgba(6, 17, 31, 0.96), rgba(4, 7, 13, 1));
+}
+
+::selection {
+  background: rgba(245, 183, 75, 0.35);
+  color: #fff;
+}
