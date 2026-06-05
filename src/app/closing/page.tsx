@@ -378,8 +378,8 @@ export default function ClosingLedgerPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-4 pb-32 pt-3 sm:px-6">
-      <header className="mb-4 flex items-center justify-between gap-3 rounded-3xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xl">
+    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-3 pb-32 pt-3 sm:px-6">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-xl sm:rounded-3xl">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm font-medium text-white/80 transition hover:text-white"
@@ -413,12 +413,12 @@ export default function ClosingLedgerPage() {
         </div>
       </header>
 
-      <section className="mb-4 rounded-[1.75rem] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(245,183,75,0.18),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.03))] p-5 shadow-2xl shadow-black/20">
+      <section className="mb-4 rounded-[1.5rem] border border-white/10 bg-[radial-gradient(circle_at_top,rgba(245,183,75,0.18),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.03))] p-4 shadow-2xl shadow-black/20 sm:rounded-[1.75rem] sm:p-5">
         <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-accent">
           <Sparkles className="h-3.5 w-3.5" />
           {copy.dailyAttendance}
         </div>
-        <h1 className="mt-4 text-3xl font-black tracking-tight text-white">
+        <h1 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl">
           {copy.dailyAttendance}
         </h1>
         <p className="mt-2 text-sm leading-6 text-white/65">
@@ -448,7 +448,7 @@ export default function ClosingLedgerPage() {
                 setStatusMessage(null);
               }
             }}
-            className="min-h-[64px] w-full rounded-[1.5rem] border border-white/12 bg-white/8 px-5 text-xl font-semibold text-white outline-none transition focus:border-accent/60 focus:bg-white/12 disabled:cursor-not-allowed disabled:opacity-70"
+            className="min-h-[64px] w-full rounded-[1.25rem] border border-white/12 bg-white/8 px-4 text-base font-semibold text-white outline-none transition focus:border-accent/60 focus:bg-white/12 disabled:cursor-not-allowed disabled:opacity-70 sm:rounded-[1.5rem] sm:px-5 sm:text-xl"
           >
             {isWorkersLoading ? (
               <option value="">{copy.loading}</option>
@@ -467,20 +467,20 @@ export default function ClosingLedgerPage() {
         </label>
 
         {workersError ? (
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-white/80">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/80 sm:rounded-3xl">
             <p className="font-semibold text-white">{copy.noWorkers}</p>
             <p className="mt-1 leading-6">{workersError}</p>
             <p className="mt-2 leading-6">{copy.addFirstStaff}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <Link
                 href="/login"
-                className="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-950"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-950"
               >
                 {copy.signIn}
               </Link>
               <Link
                 href="/signup"
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-white"
               >
                 {copy.createAccount}
               </Link>
@@ -501,11 +501,11 @@ export default function ClosingLedgerPage() {
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             placeholder={copy.enterAmount}
-            className="min-h-[64px] w-full rounded-[1.5rem] border border-white/12 bg-white/8 px-5 text-2xl font-bold text-white outline-none transition placeholder:text-white/30 focus:border-accent/60 focus:bg-white/12"
+            className="min-h-[64px] w-full rounded-[1.25rem] border border-white/12 bg-white/8 px-4 text-xl font-bold text-white outline-none transition placeholder:text-white/30 focus:border-accent/60 focus:bg-white/12 sm:rounded-[1.5rem] sm:px-5 sm:text-2xl"
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <div className="col-span-2 flex items-center justify-between gap-3 px-1 pt-1">
             <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/45">
               {copy.quickCash}
@@ -526,7 +526,7 @@ export default function ClosingLedgerPage() {
                 key={value}
                 type="button"
                 onClick={() => handleQuickCash(value)}
-                className={`rounded-[1.5rem] border px-4 py-4 text-lg font-extrabold transition active:scale-[0.99] ${styles[index]}`}
+                className={`rounded-[1.25rem] border px-3 py-4 text-base font-extrabold transition active:scale-[0.99] sm:rounded-[1.5rem] sm:px-4 sm:text-lg ${styles[index]}`}
               >
                 +₹{value}
               </button>
@@ -534,7 +534,7 @@ export default function ClosingLedgerPage() {
           })}
         </div>
 
-        <section className="rounded-[1.75rem] border border-white/10 bg-white/5 p-4 shadow-lg shadow-black/15">
+        <section className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 shadow-lg shadow-black/15 sm:rounded-[1.75rem]">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-white/80">
@@ -553,7 +553,7 @@ export default function ClosingLedgerPage() {
             </button>
           </div>
 
-          <div className="rounded-[1.5rem] border-2 border-white/80 bg-slate-950 p-2 shadow-[0_0_0_1px_rgba(0,0,0,0.14)]">
+          <div className="rounded-[1.25rem] border-2 border-white/80 bg-slate-950 p-2 shadow-[0_0_0_1px_rgba(0,0,0,0.14)] sm:rounded-[1.5rem]">
             <div className="overflow-hidden rounded-[1.2rem] bg-white">
               <SignatureCanvas
                 ref={signatureRef}
@@ -562,7 +562,7 @@ export default function ClosingLedgerPage() {
                 onEnd={handleAutoSaveSignature}
                 canvasProps={{
                   className:
-                    "h-[220px] w-full touch-none bg-[linear-gradient(180deg,#f8fafc_0%,#eef4f9_100%)]",
+                    "h-[180px] w-full touch-none bg-[linear-gradient(180deg,#f8fafc_0%,#eef4f9_100%)] sm:h-[220px]",
                 }}
               />
             </div>
@@ -581,11 +581,11 @@ export default function ClosingLedgerPage() {
           </div>
         ) : null}
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-slate-950/90 px-4 py-4 backdrop-blur-xl sm:px-6">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-slate-950/90 px-3 py-3 backdrop-blur-xl sm:px-6 sm:py-4">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-2xl bg-green-600 py-5 text-2xl font-bold text-white shadow-[0_18px_45px_rgba(22,163,74,0.35)] transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-80"
+            className="w-full rounded-2xl bg-green-600 py-4 text-xl font-bold text-white shadow-[0_18px_45px_rgba(22,163,74,0.35)] transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-80 sm:py-5 sm:text-2xl"
           >
             <span className="inline-flex items-center justify-center gap-3">
               {isSubmitting ? <Loader2 className="h-6 w-6 animate-spin" /> : null}

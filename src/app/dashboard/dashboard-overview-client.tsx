@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Box, CalendarDays, Users } from "lucide-react";
+import { ArrowRight, Box, CalendarDays, CreditCard, LayoutGrid, Sparkles, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useDashboardLanguage } from "./language";
 
@@ -19,6 +19,12 @@ type DashboardOverviewClientProps = {
   authenticated: boolean;
 };
 
+type PreviewWorkerForm = {
+  name: string;
+  wage: string;
+  openingBalance: string;
+};
+
 function currency(value: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -29,9 +35,9 @@ function currency(value: number): string {
 
 function SectionCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-sm shadow-slate-200/60">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>
+    <div className="app-surface rounded-2xl p-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] app-muted">{label}</p>
+      <p className="mt-2 text-2xl font-extrabold tracking-tight app-card-title">{value}</p>
     </div>
   );
 }
@@ -42,6 +48,11 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
   const [attendanceMap, setAttendanceMap] = useState<Record<string, boolean>>({});
   const [savingAttendance, setSavingAttendance] = useState(false);
   const [attendanceMessage, setAttendanceMessage] = useState<string | null>(null);
+  const [previewWorkerForm, setPreviewWorkerForm] = useState<PreviewWorkerForm>({
+    name: "",
+    wage: "",
+    openingBalance: "0",
+  });
 
   useEffect(() => {
     setAttendanceMap(Object.fromEntries(data.attendance.map((entry) => [entry.id, entry.present])));
@@ -88,41 +99,39 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
         icon: CalendarDays,
         content: (
           <div className="space-y-3">
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl app-surface px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  {text.dashboardToday} • {data.currentDateKey}
-                </p>
-                <p className="text-xs text-slate-500">{text.dashboardAttendanceHelp}</p>
+                <p className="text-sm font-semibold app-card-title">{text.dashboardToday} • {data.currentDateKey}</p>
               </div>
               <Link
-                href="/dashboard/workers"
-                className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-slate-300 bg-slate-950 px-4 text-sm font-semibold text-white shadow-sm"
+                href="/dashboard/attendance"
+                className="inline-flex min-h-[42px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 items-center justify-center gap-2 rounded-full app-button-primary px-4 text-sm font-semibold shadow-sm"
               >
                 {text.attendanceManagement}
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             {data.attendance.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-600">
+              <div className="rounded-2xl app-surface-soft px-4 py-4 text-sm app-muted">
                 {text.dashboardTodayAttendance}
               </div>
             ) : (
               data.attendance.map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <p className="text-sm font-semibold text-slate-900">{entry.name}</p>
+                <div key={entry.id} className="flex items-center justify-between gap-3 rounded-2xl app-surface px-4 py-3">
+                  <p className="text-sm font-semibold app-card-title">{entry.name}</p>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setAttendanceMap((current) => ({ ...current, [entry.id]: true }))}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${attendanceMap[entry.id] ?? true ? "bg-emerald-50 text-emerald-700" : "border border-slate-300 bg-white text-slate-600"}`}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${attendanceMap[entry.id] ?? true ? "bg-emerald-500/20 text-foreground" : "app-button-secondary"}`}
                     >
                       {text.present}
                     </button>
                     <button
                       type="button"
                       onClick={() => setAttendanceMap((current) => ({ ...current, [entry.id]: false }))}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${attendanceMap[entry.id] === false ? "bg-rose-50 text-rose-700" : "border border-slate-300 bg-white text-slate-600"}`}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${attendanceMap[entry.id] === false ? "bg-rose-500/20 text-foreground" : "app-button-secondary"}`}
                     >
                       {text.absent}
                     </button>
@@ -135,14 +144,18 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
               type="button"
               onClick={() => void saveAttendance()}
               disabled={savingAttendance}
-              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl bg-slate-950 px-4 text-sm font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl app-button-primary px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
             >
               {savingAttendance ? "Saving..." : text.attendanceCalendarSave}
             </button>
-
             {attendanceMessage ? (
-              <p className="text-sm text-slate-600">{attendanceMessage}</p>
+              <p className="text-sm app-muted">{attendanceMessage}</p>
             ) : null}
+
+            <div className="mt-3 text-sm app-muted">
+              <p className="text-xs font-semibold">{text.dashboardToday} • {data.currentDateKey}</p>
+              <p className="mt-1">{text.dashboardAttendanceHelp}</p>
+            </div>
           </div>
         ),
       },
@@ -152,19 +165,19 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
         content: (
           <div className="space-y-3">
             {data.workers.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-600">
+              <div className="rounded-2xl app-surface-soft px-4 py-4 text-sm app-muted">
                 {authenticated ? text.dashboardNoWorkers : text.dashboardNoWorkers}
               </div>
             ) : (
               data.workers.slice(0, 6).map((worker) => (
-                <div key={worker.id} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+                <div key={worker.id} className="flex items-center justify-between gap-3 rounded-2xl app-surface px-4 py-3">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{worker.name}</p>
-                    <p className="text-xs text-slate-500">{text.dashboardWage}</p>
+                    <p className="text-sm font-bold app-card-title">{worker.name}</p>
+                    <p className="text-xs app-muted">{text.dashboardWage}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-slate-700">{currency(worker.totalDue)}</p>
-                    <p className="text-xs text-slate-500">{text.dashboardDue}</p>
+                    <p className="text-sm font-semibold app-card-title">{currency(worker.totalDue)}</p>
+                    <p className="text-xs app-muted">{text.dashboardDue}</p>
                   </div>
                 </div>
               ))
@@ -178,14 +191,14 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
         content: (
           <div className="space-y-3">
             {data.stockItems.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-600">
+              <div className="rounded-2xl app-surface-soft px-4 py-4 text-sm app-muted">
                 {text.dashboardNoStock}
               </div>
             ) : (
               data.stockItems.slice(0, 6).map((item) => (
-                <div key={item.name} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3">
-                  <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                  <p className="text-sm font-semibold text-slate-700">{item.count}</p>
+                <div key={item.name} className="flex items-center justify-between rounded-2xl app-surface px-4 py-3">
+                  <p className="text-sm font-semibold app-card-title">{item.name}</p>
+                  <p className="text-sm font-semibold app-card-title">{item.count}</p>
                 </div>
               ))
             )}
@@ -196,58 +209,148 @@ export default function DashboardOverviewClient({ shopName, data, authenticated 
     [attendanceMap, attendanceMessage, data.attendance, data.currentDateKey, data.stockItems, data.workers, authenticated, router, savingAttendance, text]
   );
 
+  const featureCards = [
+    {
+      title: "Worker payroll",
+      description: "Track wages, dues, and payouts from a single flow.",
+      icon: Users,
+    },
+    {
+      title: "Daily attendance",
+      description: "Mark present or absent with one-tap controls.",
+      icon: CalendarDays,
+    },
+    {
+      title: "Inventory stock",
+      description: "Monitor item counts and opening/closing inventory.",
+      icon: LayoutGrid,
+    },
+    {
+      title: "Udhaari ledger",
+      description: "Keep customer balances and collections organized.",
+      icon: CreditCard,
+    },
+  ] as const;
+
   return (
-    <section className="space-y-5">
-      <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm shadow-slate-200/50">
+    <section className="space-y-4 sm:space-y-5">
+      <div className="rounded-2xl app-surface p-4 sm:rounded-3xl sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-sky-700">{text.dashboardToday} • {data.currentDateKey}</p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">{shopName}</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{text.dashboardSubtitle}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent-2">{text.dashboardToday} • {data.currentDateKey}</p>
+            <h1 className="mt-2 text-2xl font-black tracking-tight app-card-title sm:text-3xl">{shopName}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 app-muted">{text.dashboardSubtitle}</p>
           </div>
         </div>
       </div>
 
       {!authenticated ? (
-        <div className="rounded-3xl border border-sky-200 bg-sky-50 p-5 text-slate-900 shadow-sm shadow-sky-100/60">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-sky-700">Preview mode</p>
-          <p className="mt-2 text-sm leading-6 text-slate-700">
-            Sign in to unlock live worker totals, attendance updates, stock changes, and udhaari controls.
-          </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Link href="/login" className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
-              {text.login}
-            </Link>
-            <Link href="/signup" className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800">
-              {text.signup}
-            </Link>
+        <div className="space-y-4">
+          <div className="rounded-2xl app-surface p-4 sm:rounded-3xl sm:p-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-2xl app-surface p-2">
+                <Sparkles className="h-5 w-5 text-accent" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.22em] app-muted">Website features</p>
+                <h2 className="text-xl font-black app-card-title">Built for fast shop-floor use</h2>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {featureCards.map((feature) => {
+                const Icon = feature.icon;
+
+                return (
+                  <div key={feature.title} className="rounded-2xl app-surface-soft p-4">
+                    <div className="mb-3 inline-flex rounded-2xl app-surface p-2">
+                      <Icon className="h-5 w-5 text-foreground" />
+                    </div>
+                    <p className="text-sm font-semibold app-card-title">{feature.title}</p>
+                    <p className="mt-1 text-sm leading-6 app-muted">{feature.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="rounded-2xl app-surface-soft p-4 sm:rounded-3xl sm:p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-2">Preview mode</p>
+              <p className="mt-2 text-sm leading-6 app-muted">
+                Sign in to unlock live worker totals, attendance updates, stock changes, and udhaari controls.
+              </p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <Link href="/login" className="inline-flex min-h-[48px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 items-center justify-center rounded-2xl app-button-primary px-4 text-sm font-bold">
+                  {text.login}
+                </Link>
+                <Link href="/signup" className="inline-flex min-h-[48px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 items-center justify-center rounded-2xl app-button-secondary px-4 text-sm font-bold">
+                  {text.signup}
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-2xl app-surface p-4 sm:rounded-3xl sm:p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] app-muted">Worker form preview</p>
+              <h3 className="mt-2 text-lg font-black app-card-title">See the worker flow before you sign in</h3>
+              <div className="mt-4 grid gap-3">
+                <input
+                  value={previewWorkerForm.name}
+                  onChange={(event) => setPreviewWorkerForm((current) => ({ ...current, name: event.target.value }))}
+                  className="h-12 rounded-2xl app-input px-4 text-sm"
+                  placeholder="Worker name"
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    value={previewWorkerForm.wage}
+                    onChange={(event) => setPreviewWorkerForm((current) => ({ ...current, wage: event.target.value }))}
+                    className="h-12 rounded-2xl app-input px-4 text-sm"
+                    placeholder="Daily wage"
+                    inputMode="numeric"
+                  />
+                  <input
+                    value={previewWorkerForm.openingBalance}
+                    onChange={(event) => setPreviewWorkerForm((current) => ({ ...current, openingBalance: event.target.value }))}
+                    className="h-12 rounded-2xl app-input px-4 text-sm"
+                    placeholder="Opening balance"
+                    inputMode="numeric"
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="inline-flex min-h-[48px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 items-center justify-center rounded-2xl app-button-secondary px-4 text-sm font-bold"
+                >
+                  Create worker after sign in
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       ) : null}
 
-      <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm shadow-slate-200/50">
+      <div className="rounded-2xl app-surface p-4 sm:rounded-3xl sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">{text.dashboardSections}</p>
-            <h2 className="mt-1 text-xl font-black text-slate-900">{text.dashboardSections}</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">{text.dashboardCustomizeHelp}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] app-muted">{text.dashboardSections}</p>
+            <h2 className="mt-1 text-xl font-black app-card-title">{text.dashboardSections}</h2>
+            <p className="mt-1 text-sm leading-6 app-muted">{text.dashboardCustomizeHelp}</p>
           </div>
         </div>
 
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-3 sm:space-y-4">
           {(["attendance", "workers", "stock"] as const).map((key) => {
             const widget = widgets[key];
             const Icon = widget.icon;
             return (
-              <div key={key} className="rounded-[1.75rem] border border-slate-200 bg-slate-50/80 p-4">
+              <div key={key} className="rounded-2xl app-surface-soft p-4 sm:rounded-[1.75rem]">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-2 text-slate-900">
+                    <div className="rounded-2xl app-surface p-2 text-foreground">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">{text.dashboardLive}</p>
-                      <h3 className="text-lg font-black text-slate-900">{widget.title}</h3>
+                      <p className="text-xs font-bold uppercase tracking-[0.22em] app-muted">{text.dashboardLive}</p>
+                      <h3 className="text-lg font-black app-card-title">{widget.title}</h3>
                     </div>
                   </div>
                 </div>

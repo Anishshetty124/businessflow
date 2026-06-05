@@ -4,13 +4,23 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import {
   BadgeIndianRupee,
+  CalendarDays,
+  CreditCard,
+  LayoutGrid,
   Loader2,
+  Package,
   Plus,
   ReceiptText,
   RotateCcw,
+  Settings2,
   Wallet,
   X,
+  Moon,
+  SunMedium,
+  Globe,
 } from "lucide-react";
+
+import { useAppTheme } from "../theme";
 
 type LanguageCode = "en" | "hi" | "kn";
 
@@ -98,6 +108,17 @@ const attendanceQuickStyles = {
 
 const settleQuickCash = [100, 200, 500, 1000] as const;
 
+const dashboardTabs = [
+  { id: "workers", label: "Workers", icon: LayoutGrid },
+  { id: "attendance", label: "Attendance", icon: CalendarDays },
+  { id: "stock", label: "Stock", icon: Package },
+  { id: "udhaari", label: "Udhaari", icon: CreditCard },
+] as const;
+
+const panelCard = "rounded-[1.5rem] border border-white/10 bg-white/5 shadow-[0_18px_50px_rgba(2,6,23,0.18)] backdrop-blur-xl";
+const panelInner = "rounded-[1.35rem] border border-white/10 bg-black/15";
+const solidAction = "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition active:scale-[0.98]";
+
 function money(value: number): string {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -161,6 +182,7 @@ export default function DashboardClient({
     createAttendanceMap(initialData.workers)
   );
   const currentCopy = copy[language];
+  const { theme, toggleTheme } = useAppTheme();
 
   const selectedWorker = useMemo(
     () => workers.find((worker) => worker.id === selectedWorkerId) ?? null,
@@ -255,17 +277,19 @@ export default function DashboardClient({
       }
 
       setWorkers((currentWorkers) =>
-        [...currentWorkers, {
-          id: payload.worker.id,
-          name: payload.worker.name,
-          dailyWageRate: payload.worker.dailyWageRate,
-          openingBalance: payload.worker.openingBalance,
-          active: payload.worker.active,
-          presentDays: 0,
-          totalPaid: 0,
-          totalDue: payload.worker.openingBalance,
-          todayPresent: true,
-        }].sort((left, right) => left.name.localeCompare(right.name))
+        [...currentWorkers,
+          {
+            id: payload.worker.id,
+            name: payload.worker.name,
+            dailyWageRate: payload.worker.dailyWageRate,
+            openingBalance: payload.worker.openingBalance,
+            active: payload.worker.active,
+            presentDays: 0,
+            totalPaid: 0,
+            totalDue: payload.worker.openingBalance,
+            todayPresent: true,
+          },
+        ].sort((left, right) => left.name.localeCompare(right.name))
       );
       setAttendanceMap((currentAttendance) => ({
         ...currentAttendance,
@@ -283,75 +307,6 @@ export default function DashboardClient({
       );
     } finally {
       setIsCreateSubmitting(false);
-    }
-  }
-
-  async function handleSettleWorker(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSettleError(null);
-    setIsSettleSubmitting(true);
-
-    try {
-      if (!settleWorker) {
-        throw new Error(currentCopy.noWorkers);
-      }
-
-      const amount = Number(settleForm.amount);
-      if (!Number.isFinite(amount) || amount <= 0) {
-        throw new Error("Enter a valid settlement amount.");
-      }
-
-      const signature =
-        settleForm.signature ||
-        (signatureRef.current && !signatureRef.current.isEmpty()
-          ? signatureRef.current.toDataURL("image/png")
-          : "");
-
-      if (!isDataUrl(signature)) {
-        throw new Error("Draw a signature before settling the worker.");
-      }
-
-      const response = await fetch("/api/payout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          workerId: settleWorker.id,
-          type: "Wage",
-          amount,
-          signatureImg: signature,
-        }),
-      });
-
-      const payload = (await response.json()) as
-        | { success: true }
-        | { success: false; error: string };
-
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.success ? "Unable to settle worker." : payload.error);
-      }
-
-      setWorkers((currentWorkers) =>
-        currentWorkers.map((worker) =>
-          worker.id === settleWorker.id
-            ? {
-                ...worker,
-                totalPaid: worker.totalPaid + amount,
-                totalDue: Math.max(0, getWorkerTotalDue(worker) - amount),
-              }
-            : worker
-        )
-      );
-      setIsSettleOpen(false);
-      setSettleWorkerId(null);
-    } catch (error) {
-      setSettleError(
-        error instanceof Error ? error.message : "Unable to settle worker."
-      );
-    } finally {
-      setIsSettleSubmitting(false);
     }
   }
 
@@ -426,9 +381,78 @@ export default function DashboardClient({
     }
   }
 
+  async function handleSettleWorker(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSettleError(null);
+    setIsSettleSubmitting(true);
+
+    try {
+      if (!settleWorker) {
+        throw new Error(currentCopy.noWorkers);
+      }
+
+      const amount = Number(settleForm.amount);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter a valid settlement amount.");
+      }
+
+      const signature =
+        settleForm.signature ||
+        (signatureRef.current && !signatureRef.current.isEmpty()
+          ? signatureRef.current.toDataURL("image/png")
+          : "");
+
+      if (!isDataUrl(signature)) {
+        throw new Error("Draw a signature before settling the worker.");
+      }
+
+      const response = await fetch("/api/payout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          workerId: settleWorker.id,
+          type: "Wage",
+          amount,
+          signatureImg: signature,
+        }),
+      });
+
+      const payload = (await response.json()) as
+        | { success: true }
+        | { success: false; error: string };
+
+      if (!response.ok || !payload.success) {
+        throw new Error(payload.success ? "Unable to settle worker." : payload.error);
+      }
+
+      setWorkers((currentWorkers) =>
+        currentWorkers.map((worker) =>
+          worker.id === settleWorker.id
+            ? {
+                ...worker,
+                totalPaid: worker.totalPaid + amount,
+                totalDue: Math.max(0, getWorkerTotalDue(worker) - amount),
+              }
+            : worker
+        )
+      );
+      setIsSettleOpen(false);
+      setSettleWorkerId(null);
+    } catch (error) {
+      setSettleError(
+        error instanceof Error ? error.message : "Unable to settle worker."
+      );
+    } finally {
+      setIsSettleSubmitting(false);
+    }
+  }
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-4 pb-28 sm:px-6 lg:px-8">
-      <nav className="mb-4 flex items-center justify-between gap-3 rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3">
+      <nav className="mb-4 flex items-center justify-between gap-3 rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 z-50">
         <div className="flex items-center gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-accent/90">BusinessFlow</p>
@@ -458,10 +482,54 @@ export default function DashboardClient({
               Udhaari
             </button>
           </div>
+
+          
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 rounded-full border border-white/10 bg-black/20 p-1">
+            {/* Mobile controls (right side) - ensure visible on small screens */}
+            <div className="sm:hidden flex items-center gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById("mobile-lang-menu");
+                    if (el) el.classList.toggle("hidden");
+                  }}
+                  className="rounded-full app-button-primary p-2 bg-black/40 text-white shadow-md ring-2 ring-offset-2 ring-accent/60"
+                  aria-label="Language"
+                >
+                  <Globe className="h-5 w-5 text-white" />
+                </button>
+                <div id="mobile-lang-menu" className="hidden absolute right-0 mt-12 w-28 rounded-md app-surface shadow-lg z-50">
+                  {(Object.keys(copy) as LanguageCode[]).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => {
+                        setLanguage(code);
+                        const el = document.getElementById("mobile-lang-menu");
+                        if (el) el.classList.add("hidden");
+                      }}
+                      className={`block w-full text-left px-3 py-2 text-sm ${language === code ? "bg-accent text-slate-950" : "app-muted"}`}
+                    >
+                      {languageLabels[code]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => toggleTheme()}
+                className="rounded-full app-button-primary p-2 bg-black/40 text-white shadow-md ring-2 ring-offset-2 ring-accent/60"
+                aria-label="Toggle theme"
+              >
+                {theme === "dark" ? <SunMedium className="h-5 w-5 text-white" /> : <Moon className="h-5 w-5 text-white" />}
+              </button>
+            </div>
+          {/* Desktop language pills hidden on very small screens */}
+          <div className="hidden sm:flex items-center gap-1 rounded-full border border-white/10 bg-black/20 p-1">
             {(Object.keys(copy) as LanguageCode[]).map((code) => (
               <button
                 key={code}
@@ -476,9 +544,11 @@ export default function DashboardClient({
             ))}
           </div>
 
+          
+
           <div className="flex items-center gap-2">
-            <a href="/login" className="rounded-md px-3 py-2 text-sm font-semibold text-white/90">Login</a>
-            <a href="/signup" className="rounded-md bg-white/10 px-3 py-2 text-sm font-semibold text-white">Sign Up</a>
+            <a href="/login" className="rounded-md px-3 py-2 text-sm font-semibold text-foreground">Login</a>
+            <a href="/signup" className="rounded-md app-button-primary px-3 py-2 text-sm font-semibold text-white">Sign Up</a>
           </div>
         </div>
       </nav>

@@ -1,15 +1,23 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { Types } from "mongoose";
 import { dbConnect } from "@/lib/dbConnect";
+import { getMerchantSessionFromRequest } from "@/lib/auth";
 import { InventoryAudit } from "@/models/InventoryAudit";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     await dbConnect();
 
+    const merchant = await getMerchantSessionFromRequest(req);
+    if (!merchant) {
+      return NextResponse.json({ success: false, error: "Please sign in to view stock." }, { status: 401 });
+    }
+
     const today = new Date();
     const dateOnly = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const merchantId = new Types.ObjectId(merchant.merchantId);
 
-    const audit = await InventoryAudit.findOne({ date: { $gte: dateOnly } }).lean();
+    const audit = await InventoryAudit.findOne({ merchantId, date: { $gte: dateOnly } }).select("items date").lean();
 
     if (!audit) {
       // default sample items for immediate UI

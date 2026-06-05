@@ -221,54 +221,53 @@ export default function AttendancePage() {
 
   return (
     <section className="space-y-5">
-      <div className="rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-5 shadow-[0_16px_48px_rgba(15,23,42,0.08)]">
+      <div className="rounded-[1.75rem] app-surface p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-slate-500">{text.attendanceHeading}</p>
-            <h1 className="text-3xl font-black tracking-tight text-slate-950">{text.attendanceCalendarHeading}</h1>
-            <p className="text-sm leading-6 text-slate-600">{text.attendanceCalendarHelp}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.35em] app-muted">{text.attendanceHeading}</p>
+            <h1 className="text-3xl font-black tracking-tight app-card-title">{text.attendanceCalendarHeading}</h1>
+            {/* helper moved below save button */}
           </div>
-          <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4 lg:min-w-[520px]">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-slate-500">{text.present}</p>
-              <p className="mt-1 text-2xl font-black text-slate-950">{presentCount}</p>
+          <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2 lg:min-w-[520px]">
+            <div className="rounded-2xl app-surface-soft px-4 py-3">
+              <p className="text-[10px] uppercase tracking-[0.25em] app-muted">{text.dashboardToday}</p>
+              <p className="mt-1 text-sm font-bold app-card-title">{selectedLabel}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-slate-500">{text.loadingWorkers}</p>
-              <p className="mt-1 text-2xl font-black text-slate-950">{workers.length}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-slate-500">{text.attendanceCalendarMonth}</p>
-              <p className="mt-1 text-sm font-bold text-slate-950">{monthLabel(calendarMonth)}</p>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-slate-500">{text.dashboardToday}</p>
-              <p className="mt-1 text-sm font-bold text-slate-950">{selectedLabel}</p>
+            <div className="rounded-2xl app-surface-soft px-4 py-3">
+              <p className="text-[10px] uppercase tracking-[0.25em] app-muted">{text.attendanceCalendarHeading}</p>
+              <p className="mt-1 text-sm font-bold app-card-title">{monthLabel(calendarMonth)}</p>
             </div>
           </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-6 text-sm text-slate-600 shadow-[0_16px_48px_rgba(15,23,42,0.08)]">
-          {text.loadingWorkers}
+        <div className="rounded-[1.75rem] app-surface p-6">
+          <div className="space-y-4">
+            {[1,2,3].map((n) => (
+              <div key={n} className="rounded-2xl app-surface-soft px-4 py-4">
+                <div className="skeleton skeleton-text" />
+                <div className="skeleton skeleton-rect mt-2" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
-          <div className="rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-5 shadow-[0_16px_48px_rgba(15,23,42,0.08)]">
+          <div className="rounded-[1.75rem] app-surface p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-slate-500">{text.attendanceCalendarMonth}</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950">{monthLabel(calendarMonth)}</h2>
+                <p className="text-[11px] font-bold uppercase tracking-[0.3em] app-muted">{text.attendanceCalendarMonth}</p>
+                <h2 className="mt-1 text-2xl font-black app-card-title">{monthLabel(calendarMonth)}</h2>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => shiftMonth(-1)} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700">{text.attendanceCalendarPrevious}</button>
-                <button type="button" onClick={() => setSelectedDate(toDateKey(new Date()))} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700">{text.attendanceCalendarToday}</button>
-                <button type="button" onClick={() => shiftMonth(1)} disabled={!canGoNextMonth} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">{text.attendanceCalendarNext}</button>
+                <button type="button" onClick={() => shiftMonth(-1)} className="rounded-full app-button-secondary px-4 py-2 text-sm font-semibold">{text.attendanceCalendarPrevious}</button>
+                <button type="button" onClick={() => setSelectedDate(toDateKey(new Date()))} className="rounded-full app-button-secondary px-4 py-2 text-sm font-semibold">{text.attendanceCalendarToday}</button>
+                <button type="button" onClick={() => shiftMonth(1)} disabled={!canGoNextMonth} className="rounded-full app-button-secondary px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40">{text.attendanceCalendarNext}</button>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-slate-500">
+            <div className="grid grid-cols-7 gap-2 text-center text-[11px] font-bold uppercase tracking-[0.25em] app-muted">
               {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => (
                 <div key={day} className="py-2">{day}</div>
               ))}
@@ -277,7 +276,7 @@ export default function AttendancePage() {
             <div className="mt-2 grid grid-cols-7 gap-2">
               {cells.map((cell, index) => {
                 if (!cell.key) {
-                  return <div key={`blank-${index}`} className="aspect-square rounded-2xl bg-slate-50/80" />;
+                  return <div key={`blank-${index}`} className="aspect-square rounded-2xl app-surface-soft" />;
                 }
 
                 const isSelected = cell.key === selectedDate;
@@ -295,8 +294,8 @@ export default function AttendancePage() {
                       "aspect-square rounded-2xl border p-2 text-left transition",
                       cell.key > todayKey ? "cursor-not-allowed opacity-40" : "",
                       isSelected
-                        ? "border-slate-950 bg-slate-950 text-white shadow-lg shadow-slate-950/15"
-                        : "border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50",
+                        ? "border-[color-mix(in_srgb,var(--accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--accent)_18%,var(--panel))] text-foreground shadow-lg"
+                        : "app-surface text-foreground hover:border-[color-mix(in_srgb,var(--foreground)_16%,transparent)] hover:bg-[color-mix(in_srgb,var(--panel)_94%,transparent)]",
                     ].join(" ")}
                     disabled={cell.key > todayKey}
                   >
@@ -309,15 +308,15 @@ export default function AttendancePage() {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-5 shadow-[0_16px_48px_rgba(15,23,42,0.08)]">
+          <div className="space-y-4 rounded-[1.75rem] app-surface p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-slate-500">{text.attendanceCalendarHeading}</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950">{selectedLabel}</h2>
+                <p className="text-[11px] font-bold uppercase tracking-[0.3em] app-muted">{text.attendanceCalendarHeading}</p>
+                <h2 className="mt-1 text-2xl font-black app-card-title">{selectedLabel}</h2>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setAttendance(Object.fromEntries(workers.map((worker) => [worker.id, true])))} className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800">{text.attendanceCalendarMarkAllPresent}</button>
-                <button type="button" onClick={() => setAttendance(Object.fromEntries(workers.map((worker) => [worker.id, false])))} className="rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700">{text.attendanceCalendarMarkAllAbsent}</button>
+                <button type="button" onClick={() => setAttendance(Object.fromEntries(workers.map((worker) => [worker.id, true])))} className="rounded-full app-button-secondary px-4 py-2 text-sm font-semibold">{text.attendanceCalendarMarkAllPresent}</button>
+                <button type="button" onClick={() => setAttendance(Object.fromEntries(workers.map((worker) => [worker.id, false])))} className="rounded-full app-button-secondary px-4 py-2 text-sm font-semibold">{text.attendanceCalendarMarkAllAbsent}</button>
               </div>
             </div>
 
@@ -326,15 +325,15 @@ export default function AttendancePage() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={text.attendanceCalendarSearch}
-                className="h-12 w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 text-sm outline-none transition focus:border-slate-950"
+                  className="h-12 w-full rounded-2xl app-input px-4 text-sm outline-none transition focus:border-[color-mix(in_srgb,var(--accent)_60%,transparent)]"
               />
-              <button type="button" onClick={() => void loadPreviousDay()} className="h-12 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700">
+              <button type="button" onClick={() => void loadPreviousDay()} className="h-12 rounded-2xl app-button-secondary px-4 text-sm font-semibold">
                 {text.attendanceCalendarCopyPrevious}
               </button>
             </div>
 
             {attendanceLoading ? (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">{text.loadingWorkers}</div>
+              <div className="rounded-2xl app-surface-soft px-4 py-3 text-sm app-muted">{text.loadingWorkers}</div>
             ) : null}
 
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
@@ -342,14 +341,14 @@ export default function AttendancePage() {
                 const isPresent = attendance[worker.id] ?? true;
 
                 return (
-                  <div key={worker.id} className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4">
+                  <div key={worker.id} className="rounded-2xl app-surface-soft p-4">
                     <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h3 className="text-lg font-bold text-slate-950">{worker.name}</h3>
-                        <p className="text-xs uppercase tracking-[0.25em] text-slate-500">{text.dailyWage}</p>
+                        <h3 className="text-lg font-bold app-card-title">{worker.name}</h3>
+                        <p className="text-xs uppercase tracking-[0.25em] app-muted">{text.dailyWage}</p>
                       </div>
                       {typeof worker.dailyWageRate === "number" ? (
-                        <p className="text-sm font-bold text-slate-700">₹{worker.dailyWageRate.toLocaleString("en-IN")}</p>
+                        <p className="text-sm font-bold app-card-title">₹{worker.dailyWageRate.toLocaleString("en-IN")}</p>
                       ) : null}
                     </div>
 
@@ -357,16 +356,16 @@ export default function AttendancePage() {
                       <button
                         type="button"
                         onClick={() => setAttendance((current) => ({ ...current, [worker.id]: true }))}
-                        className={`min-h-[52px] rounded-2xl px-4 text-sm font-bold transition ${isPresent ? "bg-slate-950 text-white shadow-lg shadow-slate-950/10" : "border border-slate-300 bg-white text-slate-700"}`}
+                        className={`min-h-[52px] rounded-2xl px-4 text-sm font-bold transition ${isPresent ? "app-button-primary" : "app-button-secondary"}`}
                       >
-                        {text.present}
+                          {text.present}
                       </button>
                       <button
                         type="button"
                         onClick={() => setAttendance((current) => ({ ...current, [worker.id]: false }))}
-                        className={`min-h-[52px] rounded-2xl px-4 text-sm font-bold transition ${!isPresent ? "bg-slate-950 text-white shadow-lg shadow-slate-950/10" : "border border-slate-300 bg-white text-slate-700"}`}
+                        className={`min-h-[52px] rounded-2xl px-4 text-sm font-bold transition ${!isPresent ? "app-button-primary" : "app-button-secondary"}`}
                       >
-                        {text.absent}
+                          {text.absent}
                       </button>
                     </div>
                   </div>
@@ -374,14 +373,14 @@ export default function AttendancePage() {
               })}
 
               {filteredWorkers.length === 0 ? (
-                <div className="rounded-2xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-600">
+                <div className="rounded-2xl app-surface px-4 py-6 text-sm app-muted">
                   No workers match the current filter.
                 </div>
               ) : null}
             </div>
 
             {message ? (
-              <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700">
+              <div className="rounded-2xl app-surface px-4 py-3 text-sm font-medium app-card-title">
                 {message}
               </div>
             ) : null}
@@ -390,10 +389,14 @@ export default function AttendancePage() {
               type="button"
               onClick={() => void save()}
               disabled={saving}
-              className="min-h-[56px] w-full rounded-2xl bg-slate-950 text-base font-semibold text-white shadow-lg shadow-slate-950/15 disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-[56px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 rounded-2xl app-button-primary text-base font-semibold disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? "Saving..." : text.attendanceCalendarSave}
             </button>
+            <div className="mt-3 text-sm app-muted">
+              <p className="text-xs font-semibold">Today • {todayKey}</p>
+              <p className="mt-1">{text.dashboardAttendanceHelp}</p>
+            </div>
           </div>
         </div>
       )}

@@ -134,7 +134,7 @@ export async function GET(request: NextRequest) {
       Worker.find({
         merchantId: merchantObjectId,
         active: true,
-      }).sort({ name: 1 }).lean(),
+      }).select("name dailyWageRate openingBalance totalDue active").sort({ name: 1 }).lean(),
       Attendance.aggregate<{ _id: Types.ObjectId; presentDays: number }>([
         {
           $match: {
@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         message: "Worker created successfully.",
-        worker: toWorkerListItem(worker),
+        worker: toWorkerListItem(worker.toObject()),
       },
       { status: 201 }
     );

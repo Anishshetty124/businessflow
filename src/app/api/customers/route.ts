@@ -5,7 +5,7 @@ import { Customer } from "@/models/Customer";
 export async function GET() {
   try {
     await dbConnect();
-    const customers = await Customer.find().sort({ name: 1 }).lean();
+    const customers = await Customer.find().select("name mobile balance createdAt").sort({ name: 1 }).lean();
     return NextResponse.json({ success: true, customers });
   } catch (error) {
     return NextResponse.json({ success: false, error: (error as Error).message }, { status: 500 });

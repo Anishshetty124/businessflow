@@ -6,6 +6,7 @@ export interface IInventoryAuditItem {
 }
 
 export interface IInventoryAudit {
+  merchantId: mongoose.Types.ObjectId;
   date: Date;
   items: IInventoryAuditItem[];
 }
@@ -30,6 +31,11 @@ const InventoryAuditItemSchema = new Schema<IInventoryAuditItem>(
 
 const InventoryAuditSchema = new Schema<IInventoryAudit>(
   {
+    merchantId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      index: true,
+    },
     date: {
       type: Date,
       required: true,
@@ -45,6 +51,8 @@ const InventoryAuditSchema = new Schema<IInventoryAudit>(
     versionKey: false,
   }
 );
+
+InventoryAuditSchema.index({ merchantId: 1, date: -1 });
 
 export const InventoryAudit: Model<IInventoryAudit> =
   mongoose.models.InventoryAudit ??

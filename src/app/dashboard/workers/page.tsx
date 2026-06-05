@@ -140,27 +140,27 @@ export default function WorkersPage() {
 
   return (
     <section className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
-        <h1 className="mb-1 text-2xl font-extrabold text-slate-900">{text.workersHeading}</h1>
-        <p className="text-sm text-slate-600">
+      <div className="rounded-2xl app-surface p-4">
+        <h1 className="mb-1 text-2xl font-extrabold app-card-title">{text.workersHeading}</h1>
+        <p className="text-sm app-muted">
           {text.workersHelp}
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm">
+      <div className="rounded-2xl app-surface p-4">
         <button
           type="button"
           onClick={() => setIsCreateOpen((current) => !current)}
-          className="flex min-h-[56px] w-full items-center justify-between rounded-xl border border-slate-300 bg-slate-950 px-4 text-left text-white shadow-sm"
+          className="min-h-[56px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 flex items-center justify-between rounded-xl app-button-primary px-4 text-left shadow-sm"
         >
           <span className="text-base font-bold">{text.addWorker}</span>
-          <span className="text-sm font-semibold text-white/70">{isCreateOpen ? text.cancel : "Expand"}</span>
+          <span className="text-sm font-semibold opacity-70">{isCreateOpen ? text.cancel : "Expand"}</span>
         </button>
 
         {isCreateOpen ? (
           <div className="mt-4 space-y-3">
             <div>
-              <label htmlFor="worker-name" className="mb-1 block text-sm font-semibold text-slate-800">
+              <label htmlFor="worker-name" className="mb-1 block text-sm font-semibold app-card-title">
                 {text.workerName}
               </label>
               <input
@@ -168,13 +168,13 @@ export default function WorkersPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Example: Ramesh Kumar"
-                className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                className="h-12 w-full rounded-lg app-input px-3"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
-                <label htmlFor="daily-wage" className="mb-1 block text-sm font-semibold text-slate-800">
+                <label htmlFor="daily-wage" className="mb-1 block text-sm font-semibold app-card-title">
                   {text.dailyWage}
                 </label>
                 <input
@@ -184,12 +184,12 @@ export default function WorkersPage() {
                   placeholder="Example: 700"
                   type="text"
                   inputMode="numeric"
-                  className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                  className="h-12 w-full rounded-lg app-input px-3"
                 />
               </div>
 
               <div>
-                <label htmlFor="opening-balance" className="mb-1 block text-sm font-semibold text-slate-800">
+                <label htmlFor="opening-balance" className="mb-1 block text-sm font-semibold app-card-title">
                   {text.openingBalance}
                 </label>
                 <input
@@ -199,7 +199,7 @@ export default function WorkersPage() {
                   placeholder="Example: 1500"
                   type="text"
                   inputMode="numeric"
-                  className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                  className="h-12 w-full rounded-lg app-input px-3"
                 />
               </div>
             </div>
@@ -208,14 +208,14 @@ export default function WorkersPage() {
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(false)}
-                className="min-h-[52px] flex-1 rounded-xl border border-slate-300 bg-white font-bold text-slate-700"
+                className="min-h-[52px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 rounded-xl app-button-secondary font-bold"
               >
                 {text.cancel}
               </button>
               <button
                 onClick={createWorker}
                 disabled={!canSubmit}
-                className="min-h-[52px] flex-1 rounded-xl bg-emerald-600 text-lg font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[52px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 rounded-xl bg-emerald-600 text-lg font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {text.addWorker}
               </button>
@@ -225,67 +225,67 @@ export default function WorkersPage() {
       </div>
 
       <div className="space-y-3">
-        {loading ? <p className="text-sm text-slate-600">{text.loadingWorkers}</p> : null}
+        {loading ? <p className="text-sm app-muted">{text.loadingWorkers}</p> : null}
 
         {!loading && workers.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-600">
+          <div className="rounded-xl app-surface-soft p-4 text-sm app-muted">
             {text.noWorkers}
           </div>
         ) : null}
 
         {!loading
           ? workers.map((w) => (
-              <div key={w.id} className="rounded-xl border border-slate-200 bg-white/85 p-4 shadow-sm">
+              <div key={w.id} className="rounded-xl app-surface p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">{w.name}</h3>
-                    <p className="text-sm text-slate-600">{text.presentDays}: {w.presentDays}</p>
+                    <h3 className="text-lg font-bold app-card-title">{w.name}</h3>
+                    <p className="text-sm app-muted">{text.presentDays}: {w.presentDays}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs uppercase text-slate-500">{text.dailyWage}</p>
-                    <p className="font-bold text-slate-900">{formatMoney(w.dailyWageRate)}</p>
+                    <p className="text-xs uppercase app-muted">{text.dailyWage}</p>
+                    <p className="font-bold app-card-title">{formatMoney(w.dailyWageRate)}</p>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 text-sm">
-                  <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-2">
-                    <p className="text-xs uppercase text-slate-500">{text.openingBalance}</p>
-                    <p className="font-semibold text-slate-900">{formatMoney(w.openingBalance)}</p>
+                  <div className="rounded-lg app-surface-soft p-2">
+                    <p className="text-xs uppercase app-muted">{text.openingBalance}</p>
+                    <p className="font-semibold app-card-title">{formatMoney(w.openingBalance)}</p>
                   </div>
-                  <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-2">
-                    <p className="text-xs uppercase text-slate-500">{text.totalDue}</p>
+                  <div className="rounded-lg border border-rose-200/60 bg-rose-50/70 p-2">
+                    <p className="text-xs uppercase app-muted">{text.totalDue}</p>
                     <p className="font-semibold text-rose-700">{formatMoney(safeMoneyAmount(w.totalDue, w.openingBalance))}</p>
                   </div>
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <button
-                    type="button"
-                    onClick={() => {
-                      setEditingWorker(w);
-                      setEditingWorkerForm({
-                        id: w.id,
-                        name: w.name,
-                        dailyWageRate: String(w.dailyWageRate),
-                        openingBalance: String(w.openingBalance),
-                      });
-                    }}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 text-sm font-bold text-sky-800"
-                  >
+                      type="button"
+                      onClick={() => {
+                        setEditingWorker(w);
+                        setEditingWorkerForm({
+                          id: w.id,
+                          name: w.name,
+                          dailyWageRate: String(w.dailyWageRate),
+                          openingBalance: String(w.openingBalance),
+                        });
+                      }}
+                      className="inline-flex min-h-[44px] max-w-xs w-full sm:w-auto items-center justify-center gap-2 rounded-xl app-button-secondary px-3 text-sm font-bold"
+                    >
                     <PencilLine className="h-4 w-4" />
                     {text.edit}
                   </button>
                   <button
                     type="button"
                     onClick={() => clearWorkerDue(w.id)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 text-sm font-bold text-amber-800"
+                    className="inline-flex min-h-[44px] max-w-xs w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-amber-400/25 bg-amber-500/15 px-3 text-sm font-bold text-amber-100"
                   >
                     Cleared
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteWorker(w.id)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm font-bold text-rose-700"
+                    className="inline-flex min-h-[44px] max-w-xs w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/15 px-3 text-sm font-bold text-rose-100"
                   >
                     <Trash2 className="h-4 w-4" />
                     {text.delete}
@@ -298,50 +298,50 @@ export default function WorkersPage() {
 
       {editingWorker && editingWorkerForm ? (
         <div className="fixed inset-0 z-50 flex items-end bg-slate-950/60 p-4 sm:items-center">
-          <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+          <div className="w-full rounded-2xl app-surface p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900">{text.workersEdit}</h2>
-              <button type="button" onClick={() => setEditingWorker(null)} className="rounded-full p-2 text-slate-500">
+              <h2 className="text-lg font-extrabold app-card-title">{text.workersEdit}</h2>
+              <button type="button" onClick={() => setEditingWorker(null)} className="rounded-full p-2 app-muted">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-sm font-semibold text-slate-800">{text.workerName}</label>
+                <label className="mb-1 block text-sm font-semibold app-card-title">{text.workerName}</label>
                 <input
                   value={editingWorkerForm.name}
                   onChange={(event) => setEditingWorkerForm((current) => current ? { ...current, name: event.target.value } : current)}
-                  className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                  className="h-12 w-full rounded-lg app-input px-3"
                 />
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-800">{text.dailyWage}</label>
+                  <label className="mb-1 block text-sm font-semibold app-card-title">{text.dailyWage}</label>
                   <input
                     type="text"
                     inputMode="numeric"
                     value={editingWorkerForm.dailyWageRate}
                     onChange={(event) => setEditingWorkerForm((current) => current ? { ...current, dailyWageRate: event.target.value } : current)}
-                    className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                    className="h-12 w-full rounded-lg app-input px-3"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-semibold text-slate-800">{text.openingBalance}</label>
+                  <label className="mb-1 block text-sm font-semibold app-card-title">{text.openingBalance}</label>
                   <input
                     type="text"
                     inputMode="numeric"
                     value={editingWorkerForm.openingBalance}
                     onChange={(event) => setEditingWorkerForm((current) => current ? { ...current, openingBalance: event.target.value } : current)}
-                    className="h-12 w-full rounded-lg border border-slate-300 bg-white px-3"
+                    className="h-12 w-full rounded-lg app-input px-3"
                   />
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setEditingWorker(null)} className="min-h-[52px] flex-1 rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-700">
+                <button type="button" onClick={() => setEditingWorker(null)} className="min-h-[52px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 rounded-xl app-button-secondary font-bold">
                   {text.cancel}
                 </button>
-                <button type="button" onClick={saveWorkerEdit} className="min-h-[52px] flex-1 rounded-xl bg-slate-900 font-bold text-white">
+                <button type="button" onClick={saveWorkerEdit} className="min-h-[52px] max-w-xs w-full sm:w-auto mx-auto sm:mx-0 rounded-xl app-button-primary font-bold">
                   {text.saveChanges}
                 </button>
               </div>
