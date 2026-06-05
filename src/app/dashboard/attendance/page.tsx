@@ -11,7 +11,7 @@ function toDateKey(date: Date): string {
   const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return localTime.toISOString().slice(0, 10);
 }
-
+ 
 function addDays(dateKey: string, delta: number): string {
   const date = new Date(`${dateKey}T00:00:00.000Z`);
   date.setUTCDate(date.getUTCDate() + delta);
