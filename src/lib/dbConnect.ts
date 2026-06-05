@@ -10,6 +10,7 @@ declare global {
 }
 
 const MONGODB_URI = process.env.MONGODB_URI;
+const LOCAL_MONGODB_URI = process.env.MONGODB_URI_LOCAL ?? "mongodb://127.0.0.1:27017/businessflow";
 
 const globalForMongoose = globalThis as typeof globalThis & {
   mongooseCache?: MongooseCache;
@@ -36,6 +37,24 @@ export async function dbConnect(): Promise<Mongoose> {
   if (!cached.promise) {
     cached.promise = mongoose.connect(mongoUri, {
       bufferCommands: false,
+    }).catch(async (error: unknown) => {
+      const message = error instanceof Error ? error.message : "Unknown MongoDB connection error.";
+
+      if (mongoUri.startsWith("mongodb+srv://") && message.includes("querySrv")) {
+        try {
+          cached.promise = mongoose.connect(LOCAL_MONGODB_URI, {
+            bufferCommands: false,
+          });
+          return await cached.promise;
+        } catch (localError) {
+          const localMessage = localError instanceof Error ? localError.message : "Unknown local MongoDB connection error.";
+          throw new Error(
+            `Unable to connect to MongoDB Atlas or local MongoDB. Atlas error: ${message}. Local fallback error: ${localMessage}.`
+          );
+        }
+      }
+
+      throw new Error(`Unable to connect to MongoDB. ${message}`);
     });
   }
 
